@@ -5,12 +5,14 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/tests/achievement_evidence.sql'
       - 'supabase/tests/study_items.sql'
+      - 'supabase/tests/practice_reviews.sql'
       - '.github/workflows/achievement-db.yml'
   pull_request:
     paths:
       - 'supabase/migrations/**'
       - 'supabase/tests/achievement_evidence.sql'
       - 'supabase/tests/study_items.sql'
+      - 'supabase/tests/practice_reviews.sql'
       - '.github/workflows/achievement-db.yml'
 
 permissions:
@@ -58,3 +60,5 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/achievement_evidence.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612180002_study_items.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/tests/study_items.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/202612200001_practice_reviews.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/tests/practice_reviews.sql
