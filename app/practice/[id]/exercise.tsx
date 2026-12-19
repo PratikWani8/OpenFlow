@@ -8,7 +8,7 @@ import { isDrill, type Question } from "@/lib/catalog";
 import { useProgress } from "@/lib/progress";
 
 export default function Exercise({ q, next }: { q: Question; next?: string }) {
-  const { answers, ready, record, warning, retryLoad, reviewDue, reviewDate } = useProgress(isDrill(q) ? undefined : q.id);
+  const { answers, ready, record, warning, retryLoad, reviewDue, reviewDate, accountReview } = useProgress(isDrill(q) ? undefined : q.id);
   const [choice, setChoice] = useState<number | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const saved = reviewDue ? undefined : answers[q.id];
@@ -79,7 +79,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
             <summary>Python solution and complexity</summary>
             <div className="drill-panel">
               <p>{q.explanation}</p>
-              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link></p>}
+              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link>{accountReview && " (UTC)"}</p>}
               <pre className="drill-code" tabIndex={0}>
                 <code>{q.code}</code>
               </pre>
@@ -163,7 +163,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
               {badges.notice && <p>{badges.notice} · <Link href="/achievements">View badges</Link></p>}
               <strong>Answer · {q.options[q.answer]}</strong>
               <p>{q.explanation}</p>
-              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link></p>}
+              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link>{accountReview && " (UTC)"}</p>}
               <button
                 disabled={!ready}
                 className="secondary"

@@ -33,10 +33,16 @@ if (process.env.TEST_WORKER_INDEX === undefined) {
   for (const file of ["app/account/page.tsx", "app/layout.tsx", "app/flow-mark.tsx", "app/branded-loader.tsx", "app/branded-loader.module.css", "app/globals.css", "tsconfig.json"]) {
     copyFileSync(resolve(root, file), resolve(fixture, file));
   }
-  for (const folder of ["app/achievements", "generated", "app/roadmap", "app/readiness", "app/mistakes"]) {
+  for (const folder of ["app/study", "app/practice/[id]", "components/study", "app/achievements", "generated", "app/roadmap", "app/readiness", "app/mistakes"]) {
     mkdirSync(resolve(fixture, folder), { recursive: true });
   }
   for (const file of [
+    "lib/account-reviews.ts", "lib/learning-insights.ts", "app/achievements/usePracticeBadges.ts",
+    "app/practice/[id]/page.tsx", "app/practice/[id]/exercise.tsx",
+    "app/study/page.tsx", "app/study/study-tools.tsx", "app/study/study-tools.module.css",
+    "components/study/AccountReviews.tsx", "components/study/GuestReviewQueue.tsx",
+    "components/study/GuestReviewQueue.module.css", "components/study/LearningInsights.tsx",
+    "components/study/LearningInsights.module.css",
     "app/achievements/page.tsx", "app/achievements/account-history.ts", "app/achievements/rules.ts",
     "app/achievements/badges.module.css", "lib/catalog.ts", "lib/progress.ts", "lib/guest-progress.ts",
     "app/roadmap/page.tsx", "app/roadmap/Roadmap.tsx", "app/roadmap/plan.ts", "app/roadmap/roadmap.module.css",

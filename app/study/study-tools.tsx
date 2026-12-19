@@ -6,6 +6,7 @@ import { catalog, tracks, isDrill } from "@/lib/catalog";
 import { useProgress } from "@/lib/progress";
 import LearningInsights from "@/components/study/LearningInsights";
 import GuestReviewQueue from "@/components/study/GuestReviewQueue";
+import AccountReviews from "@/components/study/AccountReviews";
 import styles from "./study-tools.module.css";
 
 const storageKey = "openflow.study.bookmarks.v1";
@@ -93,6 +94,7 @@ export default function StudyTools() {
     <p>Plan your next practice session and revisit saved exercises.</p>
     {warning && <p role="status">{warning} <button onClick={retryLoad}>Retry</button></p>}
     <LearningInsights answers={answers} ready={ready} />
+    <AccountReviews />
     <GuestReviewQueue />
     <section className={"feedback " + styles.daily} aria-label="Daily challenge">
       <h2>Daily challenge</h2>

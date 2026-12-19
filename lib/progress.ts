@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { auth, useAccount } from "./account";
+import { accountToday, readReviews } from "./account-reviews";
 import { catalog, getExerciseById, isDrill } from "./catalog";
 import { isGuestProgressKey, readGuestAnswers, writeGuestAnswer } from "./guest-progress";
 
@@ -45,13 +46,21 @@ export function useProgress(reviewId?: string) {
       let active = true;
       setReady(false);
       setWarning("");
-      auth.from("practice_answers").select("exercise_id,answer").eq("learner_id", learner)
-        .then(({ data, error }) => {
-          if (!active) return;
-          if (error) { setWarning("Could not load your saved progress."); return; }
-          setAnswers(validAnswers(Object.fromEntries(data.map(row => [row.exercise_id, row.answer]))));
-          setReady(true);
-        });
+      const client = auth;
+      async function loadAccount(learner: string) {
+        const [answersResult, reviews] = await Promise.all([
+          client.from("practice_answers").select("exercise_id,answer").eq("learner_id", learner),
+          reviewId ? readReviews(learner, reviewId) : Promise.resolve([]),
+        ]);
+        if (!active) return;
+        if (answersResult.error) throw answersResult.error;
+        setReviewDate(reviews[0]?.date);
+        setAnswers(validAnswers(Object.fromEntries(answersResult.data.map(row => [row.exercise_id, row.answer]))));
+        setReady(true);
+      }
+      loadAccount(learner).catch(() => {
+        if (active) setWarning("Could not load your saved progress. Please retry.");
+      });
       return () => { active = false; };
     }
     function sync() {
@@ -73,15 +82,24 @@ export function useProgress(reviewId?: string) {
     return () => window.removeEventListener("storage", onStorage);
   }, [learner, loading, retry, reviewId]);
   async function record(id: string, value?: number | true) {
-    if (!ready) return;
+    if (!ready || loading) return;
     if (learner && auth) {
       setReady(false);
-      const table = auth.from("practice_answers");
-      const { error } = value === undefined
-        ? await table.delete().eq("learner_id", learner).eq("exercise_id", id)
-        : await table.upsert({ learner_id: learner, exercise_id: id, answer: value });
-      if (error) setWarning("Could not save this answer. Please try again.");
-      else {
+      try {
+        const table = auth.from("practice_answers");
+        const quiz = id === reviewId ? getExerciseById(id) : undefined;
+        if (typeof value === "number" && quiz && !isDrill(quiz)) {
+          const { data, error } = await auth.rpc("record_practice_quiz", {
+            p_learner: learner, p_exercise: id, p_choice: value, p_correct: value === quiz.answer,
+          });
+          if (error) throw error;
+          setReviewDate(typeof data === "string" ? data : undefined);
+        } else {
+          const { error } = value === undefined
+            ? await table.delete().eq("learner_id", learner).eq("exercise_id", id)
+            : await table.upsert({ learner_id: learner, exercise_id: id, answer: value });
+          if (error) throw error;
+        }
         setWarning("");
         setAnswers(previous => {
           const next = { ...previous };
@@ -89,8 +107,11 @@ export function useProgress(reviewId?: string) {
           else next[id] = value;
           return next;
         });
+      } catch {
+        setWarning("Could not save this answer. Please try again.");
+      } finally {
+        setReady(true);
       }
-      setReady(true);
       return;
     }
     try {
@@ -116,7 +137,7 @@ export function useProgress(reviewId?: string) {
       );
     }
   }
-  const guestDate = !loading && !learner && reviewId ? reviewDate : undefined;
-  const reviewDue = guestDate !== undefined && guestDate <= localDateString();
-  return { answers, ready, record, warning, reviewDue, reviewDate: guestDate, retryLoad: () => setRetry(n => n + 1) };
+  const currentDate = !loading && reviewId ? reviewDate : undefined;
+  const reviewDue = currentDate !== undefined && currentDate <= (learner ? accountToday() : localDateString());
+  return { answers, ready, record, warning, reviewDue, reviewDate: currentDate, accountReview: Boolean(learner), retryLoad: () => setRetry(n => n + 1) };
 }

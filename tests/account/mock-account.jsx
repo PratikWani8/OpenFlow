@@ -37,10 +37,25 @@ function studyQuery() {
   return builder;
 }
 
+async function fixtureReview(input) {
+  return (await fetch("/fixture-reviews", { method: "POST", body: JSON.stringify(input) })).json();
+}
+
 function from(table) {
+  if (table === "practice_reviews") {
+    const where = {};
+    const builder = {
+      select() { return builder; },
+      eq(k, v) { where[k] = v; return builder; },
+      order() { return builder; },
+      then(resolve, reject) { return fixtureReview({ where }).then(resolve, reject); },
+    };
+    return builder;
+  }
   if (table === "study_items") return studyQuery();
   return { select: () => ({ eq: (column, learner) => {
     if (column !== "learner_id" || learner !== "learner-1") throw new Error("Missing learner scope");
+    if (table === "practice_answers" && location.pathname.startsWith("/practice/")) return fixtureReview({ answers: true });
     if (table === "practice_answers") return Promise.resolve({ data: [], error: null });
     if (table !== "achievement_evidence") throw new Error("Unknown table");
     return { in: async (field, ids) => {
@@ -53,7 +68,7 @@ function from(table) {
   } }) };
 }
 
-export const auth = { from, auth: {
+export const auth = { from, rpc: (name, args) => fixtureReview({ name, args }), auth: {
   signInWithOtp: () => request("email"),
   signInWithOAuth: () => request("github"),
   signOut: () => request("logout"),
