@@ -1,0 +1,96 @@
+{
+  "id": "subarray-sum-k-count",
+  "track": "DSA",
+  "topic": "Hash maps",
+  "title": "Count subarrays that sum to k",
+  "level": "Medium",
+  "prompt": "A ledger records daily net changes as an integer list, values, where entries can be negative. Given an integer k, return how many contiguous subarrays of values sum to exactly k. The list can be empty, and k can be 0 or negative. The list has at most 100,000 entries.",
+  "hint": "Track running prefix sums. A subarray ending here sums to k exactly when some earlier prefix sum equals the current prefix sum minus k \u2014 and because values can be negative, shrinking a window from the left is not safe.",
+  "explanation": "Walk the list once keeping the running prefix sum, and a frequency map of every prefix sum seen so far, seeded with {0: 1} for the empty prefix before the first element. When the current prefix is p, every earlier prefix equal to p - k closes a subarray that ends at the current index and sums to k, so add that count to the answer, then record p in the map. Seeding the empty prefix is what counts subarrays that start at index 0, like [3] with k = 3. Negatives are fine because nothing assumes the prefix only grows, unlike a sliding window. For example, [1, 2, 3] with k = 3: prefixes are 1, 3, 6; at p = 3 the map holds {0: 1, 1: 1}, so p - k = 0 contributes 1 for [1, 2]; at p = 6, p - k = 3 contributes 1 for [3]; total 2. Zeros multiply counts naturally \u2014 [0, 0] with k = 0 gives 3, since every subarray sums to 0.",
+  "complexity": "O(n) expected time \u00b7 O(n) auxiliary space for the prefix frequency map",
+  "code": "def solve(values, k):\n    seen = {0: 1}\n    prefix = 0\n    total = 0\n    for value in values:\n        prefix += value\n        total += seen.get(prefix - k, 0)\n        seen[prefix] = seen.get(prefix, 0) + 1\n    return total",
+  "examples": [
+    [
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        2
+      ],
+      2
+    ],
+    [
+      [
+        [
+          1,
+          2,
+          3
+        ],
+        3
+      ],
+      2
+    ],
+    [
+      [
+        [
+          -1,
+          -1,
+          1
+        ],
+        0
+      ],
+      1
+    ],
+    [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      3
+    ],
+    [
+      [
+        [],
+        0
+      ],
+      0
+    ],
+    [
+      [
+        [
+          3
+        ],
+        3
+      ],
+      1
+    ],
+    [
+      [
+        [
+          1,
+          -1,
+          0
+        ],
+        0
+      ],
+      3
+    ],
+    [
+      [
+        [
+          2,
+          -2,
+          2,
+          -2
+        ],
+        0
+      ],
+      4
+    ]
+  ]
+}
