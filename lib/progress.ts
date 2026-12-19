@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { auth, useAccount } from "./account";
-import { catalog, isDrill } from "./catalog";
+import { catalog, getExerciseById, isDrill } from "./catalog";
 import { isGuestProgressKey, readGuestAnswers, writeGuestAnswer } from "./guest-progress";
 
+import { loadReviewQueue, localDateString, recordQuizReview, REVIEW_QUEUE_STORAGE_KEY } from "./review-queue";
+
 const exerciseIds = catalog.map(question => question.id);
+const knownIds = new Set(exerciseIds);
 type Answers = Record<string, number | true>;
 
 function validAnswers(saved: unknown): Answers {
@@ -27,7 +30,8 @@ function validAnswers(saved: unknown): Answers {
   return answers;
 }
 
-export function useProgress() {
+export function useProgress(reviewId?: string) {
+  const [reviewDate, setReviewDate] = useState<string>();
   const { user, loading } = useAccount();
   const learner = user?.id;
   const [retry, setRetry] = useState(0);
@@ -36,6 +40,7 @@ export function useProgress() {
   const [warning, setWarning] = useState("");
   useEffect(() => {
     if (loading) return;
+    setReviewDate(undefined);
     if (learner && auth) {
       let active = true;
       setReady(false);
@@ -52,7 +57,9 @@ export function useProgress() {
     function sync() {
       try {
         setAnswers(validAnswers(readGuestAnswers(localStorage, exerciseIds)));
-        setWarning("");
+        const queue = reviewId ? loadReviewQueue(knownIds) : undefined;
+        setReviewDate(queue?.entries.find(entry => entry.id === reviewId)?.dueDate);
+        setWarning(queue?.warning ?? "");
       } catch {
         setWarning("Saved progress is unavailable in this browser.");
       }
@@ -60,11 +67,11 @@ export function useProgress() {
     }
     sync();
     const onStorage = (e: StorageEvent) => {
-      if (isGuestProgressKey(e.key)) sync();
+      if (isGuestProgressKey(e.key) || (reviewId && e.key === REVIEW_QUEUE_STORAGE_KEY)) sync();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [learner, loading, retry]);
+  }, [learner, loading, retry, reviewId]);
   async function record(id: string, value?: number | true) {
     if (!ready) return;
     if (learner && auth) {
@@ -89,7 +96,14 @@ export function useProgress() {
     try {
       writeGuestAnswer(localStorage, id, value);
       setAnswers(validAnswers(readGuestAnswers(localStorage, exerciseIds)));
-      setWarning("");
+      const quiz = !loading && !learner && id === reviewId && typeof value === "number" ? getExerciseById(id) : undefined;
+      if (quiz && !isDrill(quiz)) {
+        const result = recordQuizReview(knownIds, id, value === quiz.answer);
+        setReviewDate(result.dueDate);
+        setWarning(result.warning);
+      } else {
+        setWarning("");
+      }
     } catch {
       setAnswers(previous => {
         const next = { ...previous };
@@ -102,5 +116,7 @@ export function useProgress() {
       );
     }
   }
-  return { answers, ready, record, warning, retryLoad: () => setRetry(n => n + 1) };
+  const guestDate = !loading && !learner && reviewId ? reviewDate : undefined;
+  const reviewDue = guestDate !== undefined && guestDate <= localDateString();
+  return { answers, ready, record, warning, reviewDue, reviewDate: guestDate, retryLoad: () => setRetry(n => n + 1) };
 }

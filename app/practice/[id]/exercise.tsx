@@ -8,10 +8,10 @@ import { isDrill, type Question } from "@/lib/catalog";
 import { useProgress } from "@/lib/progress";
 
 export default function Exercise({ q, next }: { q: Question; next?: string }) {
-  const { answers, ready, record, warning, retryLoad } = useProgress();
+  const { answers, ready, record, warning, retryLoad, reviewDue, reviewDate } = useProgress(isDrill(q) ? undefined : q.id);
   const [choice, setChoice] = useState<number | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const saved = answers[q.id];
+  const saved = reviewDue ? undefined : answers[q.id];
   const badges = usePracticeBadges(q.id, answers, ready, warning);
 
   async function copySolution(code: string) {
@@ -79,6 +79,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
             <summary>Python solution and complexity</summary>
             <div className="drill-panel">
               <p>{q.explanation}</p>
+              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link></p>}
               <pre className="drill-code" tabIndex={0}>
                 <code>{q.code}</code>
               </pre>
@@ -113,6 +114,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
         </div>
       ) : (
         <>
+          {reviewDue && <p>Due for review · Try answering from memory.</p>}
           <fieldset
             className="options"
             disabled={!ready || saved !== undefined}
@@ -161,6 +163,7 @@ export default function Exercise({ q, next }: { q: Question; next?: string }) {
               {badges.notice && <p>{badges.notice} · <Link href="/achievements">View badges</Link></p>}
               <strong>Answer · {q.options[q.answer]}</strong>
               <p>{q.explanation}</p>
+              {reviewDate && <p>Next review · <Link href="/study">{reviewDate}</Link></p>}
               <button
                 disabled={!ready}
                 className="secondary"
