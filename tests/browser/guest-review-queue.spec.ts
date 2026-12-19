@@ -25,3 +25,22 @@ test.describe("Study guest review queue", () => {
     await expect(section.getByRole("heading", { name: "Scheduled (0)" })).toBeVisible();
   });
 });
+
+test("missed guest quiz returns unanswered tomorrow and advances on recall", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 12));
+  await page.goto("/practice/sql-join");
+  await page.getByRole("radio", { name: "INNER JOIN" }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("link", { name: "2026-12-21" })).toBeVisible();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("radio", { name: "LEFT JOIN" }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("link", { name: "2026-12-21" })).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 11, 21, 12));
+  await page.reload();
+  await expect(page.getByText(/Due for review/)).toBeVisible();
+  await expect(page.getByText(/Answer · LEFT JOIN/)).toHaveCount(0);
+  await page.getByRole("radio", { name: "LEFT JOIN" }).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  await expect(page.getByRole("link", { name: "2026-12-24" })).toBeVisible();
+});

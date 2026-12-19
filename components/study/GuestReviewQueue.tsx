@@ -107,10 +107,10 @@ export default function GuestReviewQueue() {
     <section className="feedback" aria-label="Guest review queue">
       <h2>Review queue (spaced repetition)</h2>
       <p>
-        Guest-only revision schedule stored in this browser.{" "}
+        Missed guest practice quizzes appear here automatically on this browser.{" "}
         <strong>Again</strong> schedules tomorrow and resets the streak;{" "}
-        <strong>Remembered</strong> advances through 1, 3, 7, and 14 days
-        (capped at 14).
+        <strong>Remembered</strong> schedules the next review in 3, 7, 21, then 45 days.
+        Retrying early keeps the same review date.
       </p>
       {warning && <p role="status">{warning}</p>}
 

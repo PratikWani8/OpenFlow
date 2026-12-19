@@ -1,5 +1,5 @@
 export const REVIEW_QUEUE_STORAGE_KEY = "openflow.study.review-queue.v1";
-export const REVIEW_INTERVALS = [1, 3, 7, 14] as const;
+export const REVIEW_INTERVALS = [3, 7, 21, 45] as const;
 
 export type ReviewRating = "again" | "remembered";
 
@@ -40,6 +40,33 @@ export function scheduleReview(
     streak: entry.streak + 1,
     dueDate: addDays(today, interval),
   };
+}
+
+/** Start with missed quizzes only. Early retries never change the schedule. */
+export function recordQuizReview(
+  knownIds: Set<string>,
+  id: string,
+  correct: boolean,
+  today = localDateString(),
+): { dueDate?: string; warning: string } {
+  if (!knownIds.has(id)) return { warning: "" };
+  const { entries, warning } = loadReviewQueue(knownIds);
+  if (warning) return { warning };
+  const previous = entries.find(entry => entry.id === id);
+  if (!previous && correct) return { warning: "" };
+  if (previous && previous.dueDate > today) {
+    return { dueDate: previous.dueDate, warning: "" };
+  }
+  const next = scheduleReview(
+    previous ?? { id, streak: 0, dueDate: today },
+    correct ? "remembered" : "again",
+    today,
+  );
+  const updated = previous
+    ? entries.map(entry => entry.id === id ? next : entry)
+    : [...entries, next];
+  const error = saveReviewQueue(updated);
+  return error ? { warning: error } : { dueDate: next.dueDate, warning: "" };
 }
 
 function isValidDateString(value: unknown): value is string {
