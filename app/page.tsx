@@ -32,7 +32,36 @@ export default function Home() {
           </p>
         </div>
       </section>
-      <div className="wrap"><TrackGrid /></div>
+      <div className="wrap">
+        <TrackGrid />
+        <section className={styles.preparation} aria-labelledby="preparation-heading">
+          <h2 id="preparation-heading">Plan your placement preparation</h2>
+          <p>Start from your current level, then practise and review consistently.</p>
+          <div className={styles.preparationGrid}>
+            <Link href="/readiness" prefetch={false} className={styles.preparationLink}>
+              <div>
+                <h3>Find your starting point</h3>
+                <p>Take the 35-minute readiness assessment and build a plan from your weaker topics.</p>
+              </div>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </Link>
+            <Link href="/roadmap" prefetch={false} className={styles.preparationLink}>
+              <div>
+                <h3>Continue your study plan</h3>
+                <p>Open your saved 7-, 15- or 30-day roadmap and resume the next session.</p>
+              </div>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </Link>
+            <Link href="/study" prefetch={false} className={styles.preparationLink}>
+              <div>
+                <h3>Practise and review</h3>
+                <p>Use daily missions, learning insights and your review queue to strengthen weak topics.</p>
+              </div>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </Link>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

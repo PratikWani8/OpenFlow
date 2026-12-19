@@ -36,3 +36,40 @@
   background: var(--surface);
 }
 .box .list input { width: 1.2rem; height: 1.2rem; margin: 0; }
+
+.nextSession {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--bg);
+}
+.nextSession > div { flex: 1 1 16rem; min-width: 0; }
+.nextSession p { margin: .3rem 0 0; color: var(--muted); font-size: .95rem; }
+.sessionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .6rem .85rem;
+  border: 1px solid var(--accent);
+  border-radius: .55rem;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sessionLink:hover { background: var(--bg); color: var(--accent); }
+.sessionLink svg {
+  width: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

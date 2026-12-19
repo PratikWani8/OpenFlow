@@ -185,3 +185,46 @@
 @media (prefers-reduced-motion: reduce) {
   .hero h1 span { animation: none; }
 }
+
+/* Guide learners to existing preparation tools without loading another client widget. */
+.preparation {
+  border-top: 1px solid var(--line);
+  margin-top: 3rem;
+  padding-top: 2rem;
+}
+.preparation > p { color: var(--muted); }
+.preparationGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+.preparationLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9rem;
+  padding: 1rem;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.preparationLink h3 { margin: 0 0 .4rem; font-size: 1.05rem; line-height: 1.35; }
+.preparationLink p { margin: 0; color: var(--muted); font-size: .9rem; }
+.preparationLink svg {
+  width: 1.2rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preparationLink:hover { border-color: var(--accent); }
+@media (max-width: 760px) {
+  .preparation { margin-top: 2rem; }
+  .preparationGrid { grid-template-columns: 1fr; }
+}
