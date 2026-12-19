@@ -108,8 +108,20 @@ function Planner({ storageKey, result, learner }: { storageKey: string; result?:
         <span role="status">{plan.done.length} of {plan.days} days complete</span>
       </div>
       <progress aria-label="Roadmap completion" value={plan.done.length} max={plan.days} />
-      {pending ? <p>Next up · Day {pending.day} — {pending.title}</p> :
-        <p>Plan complete. Compare your reasoning with your first attempt and choose what to practise next.</p>}
+      {pending ? <div className={styles.nextSession}>
+        <div>
+          <strong>Next up · Day {pending.day} — {pending.title}</strong>
+          <p>{pending.minutes} min · {pending.task}</p>
+        </div>
+        <Link className={styles.sessionLink} href={pending.href} prefetch={false}>
+          Start next session
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </Link>
+      </div> :
+        <div className={styles.nextSession}>
+          <p>Plan complete. Compare your reasoning with your first attempt and choose what to practise next.</p>
+          <Link className={styles.sessionLink} href="/study" prefetch={false}>Continue reviewing</Link>
+        </div>}
       {plan.days > 7 && <div className={styles.row} role="group" aria-label="Study weeks">
         {Array.from({ length: Math.ceil(plan.days / 7) }, (_, i) =>
           <button key={i} className={week === i ? undefined : "secondary"} aria-pressed={week === i}
