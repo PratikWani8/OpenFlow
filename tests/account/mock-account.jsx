@@ -70,6 +70,9 @@ function from(table) {
 
 export const auth = { from, rpc: (name, args) => fixtureReview({ name, args }), auth: {
   signInWithOtp: () => request("email"),
-  signInWithOAuth: () => request("github"),
+  signInWithOAuth: ({ provider, options }) => {
+    if (options.redirectTo !== location.origin + "/account") throw new Error("Unexpected OAuth destination");
+    return request(provider);
+  },
   signOut: () => request("logout"),
 } };

@@ -22,7 +22,8 @@ export default defineConfig({
     cwd: root,
     command: "npx --no-install next dev build/account-test --hostname 127.0.0.1 --port 3201",
     url,
-    env: { NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_GITHUB_SIGN_IN: "true" },
+    env: { NEXT_TELEMETRY_DISABLED: "1", NEXT_PUBLIC_GITHUB_SIGN_IN: "true", NEXT_PUBLIC_GOOGLE_SIGN_IN: "true",
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3201", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "fixture-only" },
   },
 });
 

@@ -9,10 +9,14 @@ declare global {
 
 for (const [method, button, feedback] of [
   ["email", "Email me a sign-in link", "send the sign-in link"],
+  ["google", "Continue with Google", "start Google sign-in"],
   ["github", "Continue with GitHub", "start GitHub sign-in"],
   ["logout", "Sign out of this browser", "sign you out"],
 ]) {
   test(method + " can be retried after a rejection", async ({ page }) => {
+    await page.route("**/auth/v1/settings", route => route.fulfill({
+      json: { external: { github: true, google: true } },
+    }));
     const errors: Error[] = [];
     page.on("pageerror", error => errors.push(error));
     await page.goto(method === "logout" ? "/account?signed-in" : "/account");
@@ -45,3 +49,20 @@ for (const [method, button, feedback] of [
     expect(errors).toEqual([]);
   });
 }
+
+test("show only providers enabled by Supabase and keep email when discovery fails", async ({ page }) => {
+  let offline = false;
+  await page.route("**/auth/v1/settings", route => offline
+    ? route.fulfill({ status: 503 })
+    : route.fulfill({ json: { external: { github: false, google: true, other: true } } }));
+  await page.goto("/account");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue with GitHub" })).toHaveCount(0);
+  offline = true;
+  const response = page.waitForResponse(r => r.url().endsWith("/auth/v1/settings") && r.status() === 503);
+  await page.reload();
+  await response;
+  await expect(page.getByRole("group", { name: "Social sign-in" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Email me a sign-in link" })).toBeEnabled();
+  await expect(page.getByRole("link", { name: "Practice as a guest" })).toBeVisible();
+});

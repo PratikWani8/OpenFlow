@@ -56,14 +56,17 @@ npm run dev
 Open [localhost:3000](http://localhost:3000) and try [Find a pair within the exact budget](http://localhost:3000/practice/pair-budget).
 
 <details>
-<summary>Optional setup for email sign-in, GitHub OAuth and synced progress</summary>
+<summary>Optional setup for email sign-in, Google and GitHub OAuth and synced progress</summary>
 
 1. Create or select a Supabase project for OpenFlow. Apply [the practice answers migration](supabase/migrations/202612090001_practice_answers.sql) with the SQL editor or the Supabase CLI. It enables row-level security and restricts each learner to their own rows. Then apply the [achievement migration](supabase/migrations/202612180001_achievement_evidence.sql) before deploying the account badge UI. [Storage design, checks and rollback](docs/account-achievements.md).
    Apply the [private study items migration](supabase/migrations/202612180002_study_items.sql) after the achievement migration. The owner policy and revision trigger protect individual edits. Test against a disposable database with [the study checks](supabase/tests/study_items.sql). Roll back the web app first if needed and preserve the table to avoid losing saved notes.
 
 2. Enable the Email provider and configure an email sender for public sign-ups. Set the Auth Site URL to your OpenFlow origin. Allow the exact callback URL `https://YOUR-OPENFLOW-DOMAIN/account`. For local development, also allow `http://localhost:3000/account`. Email sign-in links must be opened in the browser that requested them.
 3. Copy [.env.example](.env.example) to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Add the same values to the OpenFlow Vercel project and rebuild. Keep secret and service-role keys out of frontend settings.
-4. For GitHub sign-in, configure a GitHub OAuth application using the callback URL displayed by Supabase, enable the GitHub provider there, then set `NEXT_PUBLIC_GITHUB_SIGN_IN=true` and rebuild.
+4. Configure [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and [GitHub](https://supabase.com/docs/guides/auth/social-sign-in/auth-github) independently under Supabase Authentication → Providers.
+   - Create a Google web client with your OpenFlow origin as the authorized JavaScript origin. Create a GitHub OAuth App with the same homepage.
+   - For both providers use the callback URL displayed by Supabase (`https://<project-ref>.supabase.co/auth/v1/callback`). Enter each client ID and secret only in its Supabase provider settings and enable it.
+   - The signed-out account page reads public Supabase Auth settings to show enabled providers. No extra deployment flags are required. To hide a provider explicitly, set `NEXT_PUBLIC_GOOGLE_SIGN_IN=false` or `NEXT_PUBLIC_GITHUB_SIGN_IN=false` and rebuild. Remove any old false flags before enabling sign-in.
 5. Visit `/account`, sign in, answer an exercise, and check the dashboard from a second device using the same account. On a test database run [the ownership checks](supabase/tests/owner_access.sql) to exercise guest and two-user permissions.
 
 </details>
