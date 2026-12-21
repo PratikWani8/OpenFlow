@@ -479,6 +479,7 @@
   }
 
   .searchWrap {
+    flex: 0 1 auto;
     max-width: none;
   }
 }
