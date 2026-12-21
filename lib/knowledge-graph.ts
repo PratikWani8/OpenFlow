@@ -538,7 +538,7 @@ export function getTopicRecommendations(
     if (selected) {
       const prereqs = selected.prerequisiteIds
         .map(id => nodeMap.get(id))
-        .filter((n): n is KnowledgeNode => Boolean(n) && n.status !== "completed")
+        .filter((n): n is KnowledgeNode => n !== undefined && n.status !== "completed")
         .sort((a, b) => {
           const aWeak = a.status === "needs-improvement" ? 0 : 1;
           const bWeak = b.status === "needs-improvement" ? 0 : 1;
