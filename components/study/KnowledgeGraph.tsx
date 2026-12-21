@@ -56,6 +56,18 @@ export default function KnowledgeGraph() {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  function toSvgPoint(clientX: number, clientY: number) {
+    const svg = svgRef.current;
+    const ctm = svg?.getScreenCTM();
+    if (!svg || !ctm) return { x: clientX, y: clientY };
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const transformed = point.matrixTransform(ctm.inverse());
+    return { x: transformed.x, y: transformed.y };
+  }
 
   const allGraph = useMemo(
     () => buildKnowledgeGraph(answers, topicDependencies),
@@ -133,15 +145,17 @@ export default function KnowledgeGraph() {
 
   function handlePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if ((e.target as Element).closest?.("[data-node='true']")) return;
-    dragRef.current = { x: e.clientX, y: e.clientY, startX: pan.x, startY: pan.y };
+    const point = toSvgPoint(e.clientX, e.clientY);
+    dragRef.current = { x: point.x, y: point.y, startX: pan.x, startY: pan.y };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     if (!dragRef.current) return;
+    const point = toSvgPoint(e.clientX, e.clientY);
     setPan({
-      x: dragRef.current.startX + (e.clientX - dragRef.current.x),
-      y: dragRef.current.startY + (e.clientY - dragRef.current.y),
+      x: dragRef.current.startX + (point.x - dragRef.current.x),
+      y: dragRef.current.startY + (point.y - dragRef.current.y),
     });
   }
 
@@ -157,7 +171,7 @@ export default function KnowledgeGraph() {
   const incompletePrereqs = selectedNode
     ? selectedNode.prerequisiteIds
         .map(id => nodeMap.get(id))
-        .filter((n): n is KnowledgeNode => Boolean(n) && n.status !== "completed")
+        .filter((n): n is KnowledgeNode => n !== undefined && n.status !== "completed")
     : [];
 
   return (
@@ -292,6 +306,7 @@ export default function KnowledgeGraph() {
               onPointerCancel={handlePointerUp}
             >
               <svg
+                ref={svgRef}
                 className={styles.svg}
                 viewBox={`0 0 ${layout.width} ${layout.height}`}
                 role="img"
