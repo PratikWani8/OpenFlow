@@ -28,6 +28,10 @@ for (const [method, button, feedback] of [
     for (const outcome of ["reject", "error", "success"]) {
       await action.press("Enter");
       await expect(action).toBeDisabled();
+      if (method === "github") {
+        await expect(action.locator("svg")).toBeVisible();
+        await expect(action).toHaveText("Connecting to GitHub…");
+      }
       await expect(status).toHaveText("");
       expect(await page.evaluate(() => window.lastMethod)).toBe(method);
       await page.evaluate(value => window.finishRequest(value), outcome);
@@ -58,6 +62,7 @@ test("show only providers enabled by Supabase and keep email when discovery fail
   await page.goto("/account");
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Continue with GitHub" })).toHaveCount(0);
+  await page.evaluate(() => sessionStorage.clear());
   offline = true;
   const response = page.waitForResponse(r => r.url().endsWith("/auth/v1/settings") && r.status() === 503);
   await page.reload();
@@ -65,4 +70,25 @@ test("show only providers enabled by Supabase and keep email when discovery fail
   await expect(page.getByRole("group", { name: "Social sign-in" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Email me a sign-in link" })).toBeEnabled();
   await expect(page.getByRole("link", { name: "Practice as a guest" })).toBeVisible();
+});
+
+test("return visits show GitHub while provider settings refresh", async ({ page }) => {
+  let release!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  let returning = false;
+  await page.route("**/auth/v1/settings", async route => {
+    if (returning) await hold;
+    await route.fulfill({ json: { external: { github: !returning } } });
+  });
+  await page.goto("/account");
+  const github = page.getByRole("button", { name: "Continue with GitHub" });
+  await expect(github).toBeVisible();
+  returning = true;
+  await page.reload({ waitUntil: "domcontentloaded" });
+  try {
+    await expect(github).toBeVisible({ timeout: 4500 });
+  } finally {
+    release();
+  }
+  await expect(github).toHaveCount(0);
 });
