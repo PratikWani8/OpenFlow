@@ -359,9 +359,14 @@ export function validateDependencies(
   };
 }
 
+function isTrackName(value: string): value is TrackName {
+  return tracks.some(track => track === value);
+}
+
 export function getCatalogTopicIds(): Set<string> {
   const ids = new Set<string>();
   for (const q of catalog) {
+    if (!isTrackName(q.track)) continue;
     ids.add(makeTopicId(q.track, q.topic));
   }
   return ids;
