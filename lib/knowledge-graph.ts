@@ -384,6 +384,7 @@ function classifyTopicStatus(item: {
 function getFirstExerciseByTopic(): Map<string, Question> {
   const map = new Map<string, Question>();
   for (const q of catalog) {
+    if (!isTrackName(q.track)) continue;
     const id = makeTopicId(q.track, q.topic);
     if (!map.has(id)) map.set(id, q);
   }
